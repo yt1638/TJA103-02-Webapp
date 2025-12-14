@@ -1,0 +1,39 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%	int rowsPerPage = 3;		// 每頁要顯示的資料筆數
+	int rowNumber = 0;			// 資料總筆數
+	int pageNumber = 0;			// 總頁數
+	int whichPage = 1;			// 使用者目前在第幾頁
+	int pageIndexArray[] = null;// 每頁第一筆資料的索引值
+	int pageIndex = 0;			// 目前頁面的起始索引值(如:第二頁，取得的索引值是3)	
+%>
+
+<%
+	rowNumber = list.size();
+	if(rowNumber % rowsPerPage != 0)
+		pageNumber = rowNumber / rowsPerPage +1;
+	else pageNumber = rowNumber / rowsPerPage;
+	
+	pageIndexArray = new int[pageNumber];
+	for(int i = 1 ; i <= pageIndexArray.length ; i++)
+		pageIndexArray[i - 1] = i *rowsPerPage - rowsPerPage; 
+%>
+
+<% 
+	try{
+		whichPage = Integer.parseInt(request.getParameter("whichPage"));
+		pageIndex = pageIndexArray[whichPage - 1];
+	} catch (NumberFormatException e){	//第一次進入頁面，使用者沒有傳whichPage
+		whichPage = 1;
+		pageIndex = 0;
+	} catch (ArrayIndexOutOfBoundsException e){ //使用者若輸入不合法的頁面，則跳到最後一頁
+		if(pageNumber > 0){
+			whichPage = pageNumber;
+			pageIndex = pageIndexArray[pageNumber - 1]; 
+		}
+	}
+%>
+<%if(pageNumber > 0){%>
+	<h4>第<span class=mark><%=whichPage%>/<%=pageNumber%></span>頁
+<%}%>
+
+&nbsp●符合查詢條件如下所示: 共<span class=mark><%=rowNumber%></span>筆</h4>
